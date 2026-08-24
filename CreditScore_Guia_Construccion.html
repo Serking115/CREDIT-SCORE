@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía de Construcción — CreditScore Dashboard Power BI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;background:#f5f4f0;color:#1a1a18}
+.topbar{background:#fff;border-bottom:1px solid #e8e6e0;padding:0 20px;display:flex;align-items:center;height:48px;gap:0;position:sticky;top:0;z-index:100}
+.logo{font-size:14px;font-weight:700;color:#185fa5;margin-right:28px;white-space:nowrap}
+.logo span{color:#1a1a18}
+.tab{padding:0 16px;height:48px;display:flex;align-items:center;cursor:pointer;border-bottom:2px solid transparent;color:#73726c;font-size:12px;font-weight:500;transition:all .15s;white-space:nowrap}
+.tab:hover{color:#1a1a18}
+.tab.on{color:#185fa5;border-bottom-color:#185fa5}
+.content{padding:20px;max-width:1400px;margin:0 auto;display:none}
+.content.on{display:block}
+.sec{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:#73726c;margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid #e8e6e0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:4px}
+.card{background:#fff;border:1px solid #e8e6e0;border-radius:10px;overflow:hidden}
+.ch{padding:10px 13px;border-bottom:1px solid #f0eeea;display:flex;align-items:center;gap:9px}
+.ci{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.cname{font-size:12px;font-weight:600;line-height:1.25;color:#1a1a18}
+.ctype{font-size:10px;color:#8a8880;margin-top:1px}
+.cb{padding:11px 13px}
+.fr{display:flex;align-items:flex-start;gap:7px;margin-bottom:6px}
+.fl{font-size:9px;font-weight:600;color:#8a8880;width:70px;min-width:70px;padding-top:3px;text-transform:uppercase;letter-spacing:.4px}
+.fps{flex:1;display:flex;flex-wrap:wrap;gap:3px}
+.p{display:inline-flex;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:500;border:1px solid}
+.pt{background:#e6f1fb;color:#185fa5;border-color:#b5d4f4}
+.pd{background:#e1f5ee;color:#0f6e56;border-color:#9fe1cb}
+.pm{background:#faeeda;color:#854f0b;border-color:#fac775}
+.pv{background:#fcebeb;color:#a32d2d;border-color:#f7c1c1}
+.pf{background:#eeedfe;color:#3c3489;border-color:#cecbf6}
+.dax{margin-top:9px;background:#f5f4f0;border-radius:6px;padding:9px 11px;border:1px solid #e8e6e0}
+.dax-l{font-size:9px;font-weight:600;color:#8a8880;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.dax-c{font-family:'Consolas','Courier New',monospace;font-size:11px;color:#185fa5;line-height:1.65;white-space:pre-wrap}
+.dax-c .cm{color:#8a8880}
+.tip{margin-top:7px;padding:7px 9px;border-radius:4px;border-left:3px solid #378add;background:#e6f1fb;font-size:11px;color:#0c447c;line-height:1.55}
+.tip b{font-weight:600}
+.metas{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.meta{font-size:10px;padding:2px 8px;border-radius:10px;background:#f0eeea;color:#5f5e5a;border:1px solid #e8e6e0}
+.meta.g{background:#eaf3de;color:#3b6d11;border-color:#c0dd97}
+.meta.w{background:#faeeda;color:#633806;border-color:#fac775}
+.meta.r{background:#fcebeb;color:#791f1f;border-color:#f7c1c1}
+.steps{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.step{display:flex;gap:7px;align-items:flex-start;font-size:11px;color:#5f5e5a;line-height:1.5}
+.sn{width:17px;height:17px;min-width:17px;border-radius:50%;background:#e6f1fb;color:#185fa5;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">CreditScore <span>Predict</span></div>
+  <div class="tab on" onclick="show('p1',this)">Pág. 1 — Resumen</div>
+  <div class="tab" onclick="show('p2',this)">Pág. 2 — Riesgo</div>
+  <div class="tab" onclick="show('p3',this)">Pág. 3 — Financiero</div>
+  <div class="tab" onclick="show('p4',this)">Pág. 4 — Geográfico</div>
+  <div class="tab" onclick="show('p5',this)">Pág. 5 — Temporal</div>
+  <div class="tab" onclick="show('p6',this)">Slicers globales</div>
+</div>
+
+<!-- ======= PÁGINA 1 ======= -->
+<div class="content on" id="p1">
+  <div class="sec">Tarjetas KPI — Insertar → Tarjeta (o visual KPI)</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#eaf3de">📊</div><div><div class="cname">KPI 1 — % Clientes viables</div><div class="ctype">Visual: Tarjeta · color condicional</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pm">[Pct_Viables]</span></div></div>
+        <div class="dax"><div class="dax-l">Medida DAX — crear en tabla _Medidas</div><div class="dax-c"><span class="cm">-- Meta: >= 60%</span>
+Pct_Viables = 
+DIVIDE(
+  COUNTROWS(FILTER('fact_viabilidad',
+    [viabilidad_credito_solicitado]="VIABLE")),
+  COUNTROWS('fact_viabilidad'),0)*100</div></div>
+        <div class="tip">Formato de valor: <b>0.0%</b>. Aplica color condicional en la tarjeta: Formato → Colores → Fondo → Reglas: si valor &lt; 60 = fondo rojo, si ≥ 60 = fondo verde.</div>
+        <div class="metas"><span class="meta g">Meta: ≥ 60%</span><span class="meta">Formato: 0.0%</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">⚠️</div><div><div class="cname">KPI 2 — Tasa de mora global</div><div class="ctype">Visual: KPI nativo (no Tarjeta simple)</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pm">[Tasa_Mora]</span></div></div>
+        <div class="fr"><span class="fl">Objetivo</span><div class="fps"><span class="p pf">15 (escribe el número fijo)</span></div></div>
+        <div class="dax"><div class="dax-l">Medida DAX — Tasa_Mora</div><div class="dax-c"><span class="cm">-- Meta: <= 15%</span>
+Tasa_Mora = 
+DIVIDE(
+  COUNTROWS(FILTER('fact_viabilidad',
+    RELATED('dim_historial_economico'
+      [dias_mora_historica]) > 0)),
+  COUNTROWS('fact_viabilidad'),0)*100</div></div>
+        <div class="tip">Usa el visual <b>KPI</b> (no Tarjeta) para mostrar la flecha de tendencia. Campo Tendencia: arrastra la misma medida agrupada por mes desde dim_fecha.</div>
+        <div class="metas"><span class="meta r">Meta: ≤ 15%</span><span class="meta">Visual: KPI nativo</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">🚫</div><div><div class="cname">KPI 3 — Tasa de rechazo</div><div class="ctype">Visual: Tarjeta</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pm">[Tasa_Rechazo]</span></div></div>
+        <div class="dax"><div class="dax-l">Medida DAX — Tasa_Rechazo</div><div class="dax-c">Tasa_Rechazo = 
+DIVIDE(
+  COUNTROWS(FILTER('fact_viabilidad',
+    [viabilidad_credito_solicitado]
+      ="NO VIABLE")),
+  COUNTROWS('fact_viabilidad'),0)*100</div></div>
+        <div class="metas"><span class="meta g">Meta: ≤ 40%</span><span class="meta">Formato: 0.0%</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">💰</div><div><div class="cname">KPI 4 — Ratio deducción/ingreso</div><div class="ctype">Visual: Tarjeta</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pm">[Ratio_Deduccion]</span></div></div>
+        <div class="dax"><div class="dax-l">Medida DAX — Ratio_Deduccion</div><div class="dax-c">Ratio_Deduccion = 
+DIVIDE(
+  AVERAGE('fact_viabilidad'[deducciones]),
+  AVERAGE('fact_viabilidad'[ingreso_bruto]),
+  0)*100</div></div>
+        <div class="metas"><span class="meta w">Meta: ≤ 30%</span><span class="meta">Formato: 0.0%</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">💵</div><div><div class="cname">KPI 5 — Ingreso neto promedio</div><div class="ctype">Visual: Tarjeta</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">ingreso_neto → Promedio</span></div></div>
+        <div class="tip">Arrastra <b>ingreso_neto</b> al campo Valor → clic en la flecha pequeña → selecciona <b>Promedio</b>. Formato: $ #,##0</div>
+        <div class="metas"><span class="meta">Formato: $ #,##0 COP</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#eaf3de">✅</div><div><div class="cname">KPI 6 — Ingreso disponible promedio</div><div class="ctype">Visual: Tarjeta + color condicional</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">ingreso_disponible → Promedio</span></div></div>
+        <div class="tip">Color condicional: Formato → Fondo de tarjeta → Condicional → Regla: si valor &lt; 0 → rojo. Si ≥ 0 → verde suave.</div>
+        <div class="metas"><span class="meta g">Meta: siempre &gt; $0</span><span class="meta">Formato: $ #,##0</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">🔢</div><div><div class="cname">KPI 7 — Total solicitudes</div><div class="ctype">Visual: Tarjeta</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="tip">Arrastra <b>id_numero_solicitud</b> → clic en la flecha → <b>Recuento</b> (no Suma). Formato: #,##0. Resultado esperado: 60,000</div>
+        <div class="metas"><span class="meta">Resultado: 60,000</span><span class="meta">Formato: #,##0</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">📅</div><div><div class="cname">KPI 8 — Días mora promedio</div><div class="ctype">Visual: Tarjeta</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pm">[DiaMora_Prom]</span></div></div>
+        <div class="dax"><div class="dax-l">Medida DAX — DiaMora_Prom</div><div class="dax-c">DiaMora_Prom = 
+AVERAGE('dim_historial_economico'
+  [dias_mora_historica])</div></div>
+        <div class="metas"><span class="meta">Formato: 0.0 días</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sec">Gráficos — Página 1</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">🍩</div><div><div class="cname">Distribución de viabilidad</div><div class="ctype">Gráfico de anillos (Donut)</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Leyenda</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">viabilidad_credito_solicitado</span></div></div>
+        <div class="fr"><span class="fl">Valores</span><div class="fps"><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="tip">Colores manuales: VIABLE = <b>#36c98e</b> (verde), NO VIABLE = <b>#e24b4a</b> (rojo), EN REVISIÓN = <b>#f7a348</b> (naranja). Formato → Colores de datos → asignar a cada categoría.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Gráfico de anillos</span></div>
+          <div class="step"><div class="sn">2</div><span>Leyenda: <b>viabilidad_credito_solicitado</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Valores: <b>id_numero_solicitud (Recuento)</b></span></div>
+          <div class="step"><div class="sn">4</div><span>Formato → Grosor del anillo: 55%</span></div>
+          <div class="step"><div class="sn">5</div><span>Asignar colores manualmente por categoría</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">📊</div><div><div class="cname">Viabilidad por tipo de contrato</div><div class="ctype">Barras horizontales agrupadas</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pd">dim_tipo_contrato</span><span class="p pv">descripcion</span></div></div>
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pm">[Pct_Viables]</span></div></div>
+        <div class="tip">Relación necesaria: <b>fact_viabilidad → dim_tipo_contrato</b> (ya configurada en el modelo). Color condicional en barras: mayor % = barra más verde.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Barras horizontales agrupadas</span></div>
+          <div class="step"><div class="sn">2</div><span>Eje Y: <b>dim_tipo_contrato[descripcion]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Eje X: medida <b>[Pct_Viables]</b></span></div>
+          <div class="step"><div class="sn">4</div><span>Ordenar por valor descendente</span></div>
+        </div>
+        <div class="metas"><span class="meta">Responde: ¿qué contrato genera más aprobación?</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">📊</div><div><div class="cname">Solicitudes por rango SMMLV</div><div class="ctype">Barras verticales</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pd">dim_rango_ingreso</span><span class="p pv">rango_smmlv</span></div></div>
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="tip"><b>Importante:</b> ordena el eje X por <b>rango_ingreso_key</b> ASC para que los rangos aparezcan en orden lógico (0-1, 1-2, 2-4…). Clic en 3 puntos del visual → Ordenar eje → rango_ingreso_key.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Columnas agrupadas</span></div>
+          <div class="step"><div class="sn">2</div><span>Eje X: <b>dim_rango_ingreso[rango_smmlv]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Eje Y: <b>id_numero_solicitud (Recuento)</b></span></div>
+          <div class="step"><div class="sn">4</div><span>Ordenar por <b>rango_ingreso_key ASC</b></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">📊</div><div><div class="cname">Viabilidad por tipo de ingreso</div><div class="ctype">Barras agrupadas — 2 series</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pd">dim_tipo_ingreso</span><span class="p pv">tipo_ingreso</span></div></div>
+        <div class="fr"><span class="fl">Valores</span><div class="fps"><span class="p pm">[Pct_Viables]</span><span class="p pm">[Tasa_Rechazo]</span></div></div>
+        <div class="tip">Las 2 medidas en Valores crean automáticamente las 2 barras agrupadas. Colores: [Pct_Viables] = verde, [Tasa_Rechazo] = rojo.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Columnas agrupadas</span></div>
+          <div class="step"><div class="sn">2</div><span>Eje X: <b>dim_tipo_ingreso[tipo_ingreso]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Arrastra <b>[Pct_Viables]</b> y <b>[Tasa_Rechazo]</b> a Valores</span></div>
+          <div class="step"><div class="sn">4</div><span>Colores: Viable = verde, Rechazo = rojo</span></div>
+        </div>
+        <div class="metas"><span class="meta">Responde: ¿qué tipo de ingreso genera más aprobación?</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======= PÁGINA 2 ======= -->
+<div class="content" id="p2">
+  <div class="sec">Tarjetas KPI — Riesgo crediticio</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">⚠️</div><div><div class="cname">Reportes centrales promedio</div><div class="ctype">Visual: Tarjeta</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pd">dim_historial_economico</span><span class="p pv">numero_reportes_centrales → Promedio</span></div></div>
+        <div class="tip">Arrastra <b>numero_reportes_centrales</b> → cambia a <b>Promedio</b>. Color condicional: si > 3 → fondo rojo. Formato: 0.0</div>
+        <div class="metas"><span class="meta w">Alerta si > 3 reportes</span><span class="meta">Formato: 0.0</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">📋</div><div><div class="cname">Meses reporte negativo promedio</div><div class="ctype">Visual: Tarjeta</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pd">dim_historial_economico</span><span class="p pv">meses_reporte_negativo → Promedio</span></div></div>
+        <div class="metas"><span class="meta w">Alto riesgo si > 30 meses</span><span class="meta">Formato: 0.0</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">🏦</div><div><div class="cname">Créditos actuales promedio</div><div class="ctype">Visual: Tarjeta</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pd">dim_historial_economico</span><span class="p pv">creditos_actuales → Promedio</span></div></div>
+        <div class="metas"><span class="meta">Referencia de endeudamiento</span><span class="meta">Formato: 0.0</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">🔍</div><div><div class="cname">% Clientes EN REVISIÓN</div><div class="ctype">Visual: Tarjeta</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pm">[Pct_EnRevision]</span></div></div>
+        <div class="dax"><div class="dax-l">DAX — Pct_EnRevision</div><div class="dax-c">Pct_EnRevision = 
+DIVIDE(
+  COUNTROWS(FILTER('fact_viabilidad',
+    [viabilidad_credito_solicitado]
+      ="EN REVISIÓN")),
+  COUNTROWS('fact_viabilidad'),0)*100</div></div>
+        <div class="metas"><span class="meta">Resultado: ~4%</span><span class="meta">Formato: 0.0%</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sec">Gráficos — Página 2</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">📊</div><div><div class="cname">Mora promedio por sector económico</div><div class="ctype">Barras horizontales — cadena snowflake</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pd">dim_sector_economico</span><span class="p pv">sector_macrosector</span></div></div>
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pm">[DiaMora_Prom]</span></div></div>
+        <div class="tip"><b>Cadena snowflake:</b> fact_viabilidad → dim_empleador → dim_sector_economico. Power BI sigue automáticamente esta cadena si las 2 relaciones están activas. Solo arrastra el campo de dim_sector_economico directamente.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Barras horizontales agrupadas</span></div>
+          <div class="step"><div class="sn">2</div><span>Eje Y: <b>dim_sector_economico[sector_macrosector]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Eje X: medida <b>[DiaMora_Prom]</b></span></div>
+          <div class="step"><div class="sn">4</div><span>Ordenar descendente (mayor mora arriba)</span></div>
+          <div class="step"><div class="sn">5</div><span>Formato condicional: barras rojas si valor > 60</span></div>
+        </div>
+        <div class="metas"><span class="meta">Responde: ¿en qué sector hay más mora?</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">📊</div><div><div class="cname">% No viables por sector</div><div class="ctype">Barras horizontales</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pd">dim_sector_economico</span><span class="p pv">sector_descripcion</span></div></div>
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pm">[Pct_NoViable]</span></div></div>
+        <div class="dax"><div class="dax-l">DAX — Pct_NoViable</div><div class="dax-c">Pct_NoViable = 
+DIVIDE(
+  COUNTROWS(FILTER('fact_viabilidad',
+    [viabilidad_credito_solicitado]="NO VIABLE")),
+  COUNTROWS('fact_viabilidad'),0)*100</div></div>
+        <div class="metas"><span class="meta">Responde: ¿qué sector tiene mayor riesgo?</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">📊</div><div><div class="cname">Histograma rangos de mora</div><div class="ctype">Barras verticales + columna calculada</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pv">Rango_Mora (columna calculada)</span></div></div>
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="dax"><div class="dax-l">Columna calculada — en dim_historial_economico</div><div class="dax-c"><span class="cm">-- Clic derecho tabla → Nueva columna</span>
+Rango_Mora = 
+SWITCH(TRUE(),
+  [dias_mora_historica]=0, "Sin mora",
+  [dias_mora_historica]<=30, "1-30 días",
+  [dias_mora_historica]<=60, "31-60 días",
+  [dias_mora_historica]<=90, "61-90 días",
+  [dias_mora_historica]<=180, "91-180 días",
+  "Más de 180")</div></div>
+        <div class="tip"><b>Columna calculada</b> (no medida): clic derecho sobre <b>dim_historial_economico</b> en el panel de datos → Nueva columna → pegar el SWITCH. Luego úsala en el eje X.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">📊</div><div><div class="cname">Viabilidad vs. reportes en centrales</div><div class="ctype">Barras apiladas al 100%</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pv">Reportes_Rango (columna calculada)</span></div></div>
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="fr"><span class="fl">Leyenda</span><div class="fps"><span class="p pv">viabilidad_credito_solicitado</span></div></div>
+        <div class="dax"><div class="dax-l">Columna calculada — en dim_historial_economico</div><div class="dax-c">Reportes_Rango = 
+SWITCH(TRUE(),
+  [numero_reportes_centrales]=0,"0 reportes",
+  [numero_reportes_centrales]=1,"1 reporte",
+  [numero_reportes_centrales]=2,"2 reportes",
+  [numero_reportes_centrales]=3,"3 reportes",
+  "4+ reportes")</div></div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Barras apiladas al 100%</span></div>
+          <div class="step"><div class="sn">2</div><span>Eje X: columna calculada <b>Reportes_Rango</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Eje Y: id_numero_solicitud (Recuento)</span></div>
+          <div class="step"><div class="sn">4</div><span>Leyenda: <b>viabilidad_credito_solicitado</b></span></div>
+        </div>
+        <div class="metas"><span class="meta">Responde: ¿a más reportes, más rechazo?</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======= PÁGINA 3 ======= -->
+<div class="content" id="p3">
+  <div class="sec">Tarjetas KPI — Análisis financiero</div>
+  <div class="grid">
+    <div class="card"><div class="ch"><div class="ci" style="background:#e6f1fb">💵</div><div><div class="cname">Ingreso bruto promedio</div><div class="ctype">Visual: Tarjeta</div></div></div><div class="cb"><div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">ingreso_bruto → Promedio</span></div></div><div class="metas"><span class="meta">Formato: $ #,##0 COP</span></div></div></div>
+    <div class="card"><div class="ch"><div class="ci" style="background:#faeeda">➖</div><div><div class="cname">Deducciones promedio</div><div class="ctype">Visual: Tarjeta</div></div></div><div class="cb"><div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">deducciones → Promedio</span></div></div><div class="metas"><span class="meta">~19% del ingreso bruto</span><span class="meta">Formato: $ #,##0</span></div></div></div>
+    <div class="card"><div class="ch"><div class="ci" style="background:#eaf3de">💰</div><div><div class="cname">Ingreso neto promedio</div><div class="ctype">Visual: Tarjeta</div></div></div><div class="cb"><div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">ingreso_neto → Promedio</span></div></div><div class="metas"><span class="meta">Principal referencia</span><span class="meta">Formato: $ #,##0</span></div></div></div>
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#eaf3de">✅</div><div><div class="cname">Ingreso disponible promedio</div><div class="ctype">Visual: Tarjeta + color condicional</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">ingreso_disponible → Promedio</span></div></div>
+        <div class="tip">Formato → Fondo → Condicional → Regla: valor &lt; 0 = rojo, valor ≥ 0 = verde suave.</div>
+        <div class="metas"><span class="meta g">Meta: siempre > $0</span><span class="meta">Formato: $ #,##0</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="ch"><div class="ci" style="background:#e6f1fb">📅</div><div><div class="cname">Antigüedad laboral promedio</div><div class="ctype">Visual: Tarjeta</div></div></div><div class="cb"><div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">antiguedad_meses → Promedio</span></div></div><div class="metas"><span class="meta">Formato: 0.0 meses</span></div></div></div>
+    <div class="card"><div class="ch"><div class="ci" style="background:#e6f1fb">👨‍👩‍👧</div><div><div class="cname">Personas a cargo promedio</div><div class="ctype">Visual: Tarjeta</div></div></div><div class="cb"><div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">personas_a_cargo → Promedio</span></div></div><div class="metas"><span class="meta">Formato: 0.0</span></div></div></div>
+  </div>
+
+  <div class="sec">Gráficos — Página 3</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">📊</div><div><div class="cname">Ingresos comparativos por tipo de contrato</div><div class="ctype">Barras agrupadas — 3 series</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pd">dim_tipo_contrato</span><span class="p pv">descripcion</span></div></div>
+        <div class="fr"><span class="fl">Valores</span><div class="fps"><span class="p pv">ingreso_bruto → Prom.</span><span class="p pv">ingreso_neto → Prom.</span><span class="p pv">ingreso_disponible → Prom.</span></div></div>
+        <div class="tip">Las 3 medidas en Valores crean automáticamente 3 barras agrupadas. Colores: bruto = azul, neto = verde, disponible = naranja. Todas las 3 deben estar en <b>Promedio</b>.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Columnas agrupadas</span></div>
+          <div class="step"><div class="sn">2</div><span>Eje X: <b>dim_tipo_contrato[descripcion]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Valores: arrastra las 3 columnas de ingreso una a una</span></div>
+          <div class="step"><div class="sn">4</div><span>Cambia cada una a <b>Promedio</b></span></div>
+          <div class="step"><div class="sn">5</div><span>Asigna color diferente a cada serie</span></div>
+        </div>
+        <div class="metas"><span class="meta">Responde: ¿qué contrato genera más ingreso disponible?</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">🍩</div><div><div class="cname">Distribución de deducciones</div><div class="ctype">Gráfico de anillos + columna calculada</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Leyenda</span><div class="fps"><span class="p pv">Rango_Deduccion (columna calculada)</span></div></div>
+        <div class="fr"><span class="fl">Valores</span><div class="fps"><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="dax"><div class="dax-l">Columna calculada — en fact_viabilidad</div><div class="dax-c">Rango_Deduccion = 
+VAR pct = DIVIDE(
+  [deducciones],[ingreso_bruto],0)*100
+RETURN SWITCH(TRUE(),
+  pct < 10, "Menos de 10%",
+  pct < 20, "10% - 20%",
+  pct < 30, "20% - 30%",
+  "Más de 30%")</div></div>
+        <div class="metas"><span class="meta">Responde: ¿cuánto representan las deducciones?</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#eaf3de">📊</div><div><div class="cname">Margen disponible: viable vs. no viable</div><div class="ctype">Barras verticales con color por categoría</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">viabilidad_credito_solicitado</span></div></div>
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pv">ingreso_disponible → Promedio</span></div></div>
+        <div class="tip">Colores por categoría: Formato → Colores de datos → <b>Activar "Todo"</b> → asignar VIABLE = verde, NO VIABLE = rojo, EN REVISIÓN = naranja.</div>
+        <div class="metas"><span class="meta">Responde: ¿cuánta capacidad libre tiene cada grupo?</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">📊</div><div><div class="cname">Ingreso disponible por tamaño de empresa</div><div class="ctype">Barras verticales</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pd">dim_empleador</span><span class="p pv">tamano_empresa</span></div></div>
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pv">ingreso_disponible → Promedio</span></div></div>
+        <div class="tip">Orden correcto: MICRO → PEQUEÑA → MEDIANA → GRANDE. Ve a Formato → Eje X → Tipo = Categórico y arrastra manualmente el orden en la vista de datos.</div>
+        <div class="metas"><span class="meta">Relación: fact → dim_empleador (snowflake)</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======= PÁGINA 4 ======= -->
+<div class="content" id="p4">
+  <div class="sec">Tarjetas KPI — Geográfico</div>
+  <div class="grid">
+    <div class="card"><div class="ch"><div class="ci" style="background:#e6f1fb">🗺️</div><div><div class="cname">Total ciudades con datos</div><div class="ctype">Visual: Tarjeta</div></div></div><div class="cb"><div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pd">dim_geografia</span><span class="p pv">ciudad → Recuento distinto</span></div></div><div class="tip">Arrastra <b>ciudad</b> → cambia a <b>Recuento (distinto)</b>. Resultado: 15.</div></div></div>
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#eaf3de">🏆</div><div><div class="cname">Ciudad con mayor viabilidad</div><div class="ctype">Visual: Tarjeta — texto dinámico</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pm">[Ciudad_Max_Viable]</span></div></div>
+        <div class="dax"><div class="dax-l">DAX — Ciudad_Max_Viable</div><div class="dax-c">Ciudad_Max_Viable = 
+MAXX(TOPN(1,
+  SUMMARIZE('dim_geografia',
+    'dim_geografia'[ciudad],
+    "pct",[Pct_Viables]),
+  [pct],DESC),
+  [ciudad])</div></div>
+        <div class="metas"><span class="meta">Texto dinámico</span><span class="meta">Varía con filtros</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">⚠️</div><div><div class="cname">Sector con mayor mora</div><div class="ctype">Visual: Tarjeta — texto dinámico</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pm">[Sector_Mayor_Mora]</span></div></div>
+        <div class="dax"><div class="dax-l">DAX — Sector_Mayor_Mora</div><div class="dax-c">Sector_Mayor_Mora = 
+MAXX(TOPN(1,
+  SUMMARIZE('dim_sector_economico',
+    [sector_macrosector],
+    "mora",[DiaMora_Prom]),
+  [mora],DESC),
+  [sector_macrosector])</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">🏭</div><div><div class="cname">Viabilidad: empresa GRANDE vs MICRO</div><div class="ctype">2 Tarjetas lado a lado</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Tarjeta 1</span><div class="fps"><span class="p pm">[Pct_Viable_Grande]</span></div></div>
+        <div class="fr"><span class="fl">Tarjeta 2</span><div class="fps"><span class="p pm">[Pct_Viable_Micro]</span></div></div>
+        <div class="dax"><div class="dax-l">DAX — 2 medidas separadas</div><div class="dax-c">Pct_Viable_Grande = 
+CALCULATE([Pct_Viables],
+  'dim_empleador'[tamano_empresa]="GRANDE")
+
+Pct_Viable_Micro = 
+CALCULATE([Pct_Viables],
+  'dim_empleador'[tamano_empresa]="MICRO")</div></div>
+        <div class="metas"><span class="meta">Diferencia esperada: ~20 pp</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Gráficos — Página 4</div>
+  <div class="grid">
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">🗺️</div><div><div class="cname">Mapa de Colombia — ciudades</div><div class="ctype">Visual: Mapa (burbujas)</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Ubicación</span><div class="fps"><span class="p pd">dim_geografia</span><span class="p pv">ciudad</span></div></div>
+        <div class="fr"><span class="fl">Tamaño</span><div class="fps"><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="fr"><span class="fl">Tooltip</span><div class="fps"><span class="p pm">[Pct_Viables]</span><span class="p pm">[DiaMora_Prom]</span></div></div>
+        <div class="tip">El campo <b>ciudad</b> se geocodifica automáticamente. Para mayor precisión usa los campos <b>latitud</b> y <b>longitud</b> de dim_geografia (arrastra a los campos correspondientes del mapa).</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Mapa (burbuja)</span></div>
+          <div class="step"><div class="sn">2</div><span>Ubicación: <b>dim_geografia[ciudad]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Tamaño burbuja: <b>id_numero_solicitud (Recuento)</b></span></div>
+          <div class="step"><div class="sn">4</div><span>Tooltips: [Pct_Viables] y [DiaMora_Prom]</span></div>
+          <div class="step"><div class="sn">5</div><span>Formato → Desactivar AutoZoom, fijar en Colombia</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">📊</div><div><div class="cname">Solicitudes por ciudad — Top 10</div><div class="ctype">Barras horizontales + filtro TopN</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pd">dim_geografia</span><span class="p pv">ciudad</span></div></div>
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="tip"><b>Filtro Top N:</b> clic en el visual → panel de Filtros (derecha) → campo Ciudad → Tipo de filtro = <b>Top N</b> → Mostrar elementos: 10 → Por valor: Recuento de id → Aplicar filtro.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Barras horizontales agrupadas</span></div>
+          <div class="step"><div class="sn">2</div><span>Eje Y: <b>dim_geografia[ciudad]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Eje X: <b>id_numero_solicitud (Recuento)</b></span></div>
+          <div class="step"><div class="sn">4</div><span>Panel Filtros → ciudad → Top N = 10</span></div>
+          <div class="step"><div class="sn">5</div><span>Ordenar descendente</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">📊</div><div><div class="cname">Viabilidad apilada 100% por ciudad</div><div class="ctype">Barras apiladas al 100%</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pd">dim_geografia</span><span class="p pv">ciudad</span></div></div>
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="fr"><span class="fl">Leyenda</span><div class="fps"><span class="p pv">viabilidad_credito_solicitado</span></div></div>
+        <div class="tip">Barras al 100% compara proporciones sin importar el volumen. Aplica también Top 10 de ciudades desde el panel de filtros.</div>
+        <div class="metas"><span class="meta">Responde: ¿dónde hay más rechazo relativo?</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">🌲</div><div><div class="cname">Solicitudes por macrosector</div><div class="ctype">Treemap (gráfico de rectángulos)</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Categoría</span><div class="fps"><span class="p pd">dim_sector_economico</span><span class="p pv">sector_macrosector</span></div></div>
+        <div class="fr"><span class="fl">Detalles</span><div class="fps"><span class="p pv">sector_descripcion (2do nivel)</span></div></div>
+        <div class="fr"><span class="fl">Valores</span><div class="fps"><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="tip">El Treemap permite <b>drilldown</b> con 2 niveles: primero macrosector, luego sector_descripcion. Activa el botón de drilldown arriba del visual (flecha hacia abajo con bifurcación).</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Gráfico de rectángulos</span></div>
+          <div class="step"><div class="sn">2</div><span>Categoría: <b>sector_macrosector</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Agregar <b>sector_descripcion</b> como detalle (jerarquía)</span></div>
+          <div class="step"><div class="sn">4</div><span>Valores: <b>Recuento de id_numero_solicitud</b></span></div>
+          <div class="step"><div class="sn">5</div><span>Activar el modo drilldown</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= PÁGINA 5 ======= -->
+<div class="content" id="p5">
+  <div class="sec">Tarjetas KPI — Temporales</div>
+  <div class="grid">
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#eaf3de">🏆</div><div><div class="cname">Año con mayor aprobación</div><div class="ctype">Visual: Tarjeta</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pm">[Anio_Max_Viable]</span></div></div>
+        <div class="dax"><div class="dax-l">DAX — Anio_Max_Viable</div><div class="dax-c">Anio_Max_Viable = 
+MAXX(TOPN(1,
+  SUMMARIZE('dim_fecha',
+    'dim_fecha'[anio],
+    "pct",[Pct_Viables]),
+  [pct],DESC),
+  'dim_fecha'[anio])</div></div>
+        <div class="metas"><span class="meta">Dinámico con filtros</span><span class="meta">Formato: 0</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">📅</div><div><div class="cname">Trimestre pico de mora</div><div class="ctype">Visual: Tarjeta</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pm">[Trimestre_Max_Mora]</span></div></div>
+        <div class="dax"><div class="dax-l">DAX — Trimestre_Max_Mora</div><div class="dax-c">Trimestre_Max_Mora = 
+MAXX(TOPN(1,
+  SUMMARIZE('dim_fecha',
+    'dim_fecha'[trimestre],
+    "mora",[Tasa_Mora]),
+  [mora],DESC),
+  'dim_fecha'[trimestre])</div></div>
+        <div class="metas"><span class="meta w">Resultado esperado: Q2</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">📈</div><div><div class="cname">Variación % viables año vs año</div><div class="ctype">Visual: KPI nativo con tendencia</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Valor</span><div class="fps"><span class="p pm">[Var_Viable_YoY]</span></div></div>
+        <div class="dax"><div class="dax-l">DAX — Var_Viable_YoY</div><div class="dax-c">Var_Viable_YoY = 
+VAR act = [Pct_Viables]
+VAR ant = CALCULATE([Pct_Viables],
+  DATEADD('dim_fecha'[fecha],-1,YEAR))
+RETURN DIVIDE(act-ant,ant,0)*100</div></div>
+        <div class="tip">Usa el visual <b>KPI nativo</b>: Valor = [Var_Viable_YoY], Objetivo = 0. Aparece flecha verde si es positivo. <b>Requiere</b> que la columna dim_fecha[fecha] sea tipo Fecha en Power BI.</div>
+        <div class="metas"><span class="meta">Formato: +0.0%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Gráficos — Página 5</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">📈</div><div><div class="cname">Evolución mensual: solicitudes y % viables</div><div class="ctype">Líneas con eje Y doble (dual axis)</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pd">dim_fecha</span><span class="p pv">Año &gt; Mes (jerarquía)</span></div></div>
+        <div class="fr"><span class="fl">Eje Y1</span><div class="fps"><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="fr"><span class="fl">Eje Y2</span><div class="fps"><span class="p pm">[Pct_Viables] → eje secundario</span></div></div>
+        <div class="tip"><b>Eje Y secundario:</b> arrastra [Pct_Viables] a Valores → clic en los 3 puntos de esa medida → <b>Mostrar en eje secundario</b>. El eje Y2 aparece a la derecha y muestra porcentaje.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Gráfico de líneas</span></div>
+          <div class="step"><div class="sn">2</div><span>Eje X: <b>dim_fecha</b> → usar jerarquía Año &gt; Mes</span></div>
+          <div class="step"><div class="sn">3</div><span>Valores: <b>Recuento de id_numero_solicitud</b></span></div>
+          <div class="step"><div class="sn">4</div><span>Arrastra <b>[Pct_Viables]</b> → 3 puntos → Eje secundario</span></div>
+          <div class="step"><div class="sn">5</div><span>Activa drilldown para ver mensual/trimestral</span></div>
+        </div>
+        <div class="metas"><span class="meta">Responde: ¿cuándo se otorgan más créditos?</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">📊</div><div><div class="cname">Tasa de mora por trimestre + línea meta</div><div class="ctype">Barras verticales + línea de referencia</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pv">Etiqueta_Trimestre (columna calculada)</span></div></div>
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pm">[Tasa_Mora]</span></div></div>
+        <div class="dax"><div class="dax-l">Columna calculada — en dim_fecha</div><div class="dax-c">Etiqueta_Trimestre = 
+"Q" & [trimestre] & " " & [anio]</div></div>
+        <div class="tip"><b>Línea de referencia:</b> Formato → Líneas de análisis → Agregar línea → Valor: 15 → Etiqueta: "Meta 15%" → Color rojo. El área sobre la línea queda visualmente en zona de alerta.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Crear columna <b>Etiqueta_Trimestre</b> en dim_fecha</span></div>
+          <div class="step"><div class="sn">2</div><span>Insertar → Columnas agrupadas</span></div>
+          <div class="step"><div class="sn">3</div><span>Eje X: <b>Etiqueta_Trimestre</b> ordenado por fecha_key ASC</span></div>
+          <div class="step"><div class="sn">4</div><span>Eje Y: <b>[Tasa_Mora]</b></span></div>
+          <div class="step"><div class="sn">5</div><span>Formato → Líneas de análisis → Agregar (valor = 15)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">📊</div><div><div class="cname">Viabilidad acumulada por año</div><div class="ctype">Barras apiladas</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pd">dim_fecha</span><span class="p pv">anio</span></div></div>
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pv">id_numero_solicitud → Recuento</span></div></div>
+        <div class="fr"><span class="fl">Leyenda</span><div class="fps"><span class="p pv">viabilidad_credito_solicitado</span></div></div>
+        <div class="tip">Barras apiladas (no al 100%) para ver tanto el volumen total como la distribución. Activa etiquetas de datos para mostrar el número dentro de cada barra.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Columnas apiladas</span></div>
+          <div class="step"><div class="sn">2</div><span>Eje X: <b>dim_fecha[anio]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Eje Y: <b>Recuento de id_numero_solicitud</b></span></div>
+          <div class="step"><div class="sn">4</div><span>Leyenda: <b>viabilidad_credito_solicitado</b></span></div>
+          <div class="step"><div class="sn">5</div><span>Colores: VIABLE verde, NO VIABLE rojo, EN REVISIÓN naranja</span></div>
+        </div>
+        <div class="metas"><span class="meta">Responde: ¿en qué año aumentó el rechazo?</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">📈</div><div><div class="cname">Ratio deducción/ingreso por semestre</div><div class="ctype">Línea + umbral 30%</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Eje X</span><div class="fps"><span class="p pv">Semestre (columna calculada)</span></div></div>
+        <div class="fr"><span class="fl">Eje Y</span><div class="fps"><span class="p pm">[Ratio_Deduccion]</span></div></div>
+        <div class="dax"><div class="dax-l">Columna calculada — en dim_fecha</div><div class="dax-c">Semestre = 
+IF([mes]<=6,
+  "S1 "&[anio],
+  "S2 "&[anio])</div></div>
+        <div class="tip">Línea de referencia en 30%: Formato → Líneas de análisis → Agregar → Valor: 30 → Etiqueta "Meta 30%" → Color naranja.</div>
+        <div class="metas"><span class="meta">Responde: ¿crece el sobreendeudamiento?</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======= PÁGINA 6 ======= -->
+<div class="content" id="p6">
+  <div class="sec">Slicers — crear en cada página y sincronizar</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">🔽</div><div><div class="cname">Slicer 1 — Año (Dropdown)</div><div class="ctype">Segmentador de datos</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Campo</span><div class="fps"><span class="p pd">dim_fecha</span><span class="p pv">anio</span></div></div>
+        <div class="fr"><span class="fl">Estilo</span><div class="fps"><span class="p pf">Desplegable (Dropdown)</span></div></div>
+        <div class="tip"><b>Sincronizar en todas las páginas:</b> Ver → Sincronizar segmentaciones. Activa el slicer: columna del ojo (visible) Y columna del candado (sincronizado) para las 5 páginas.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Segmentador de datos</span></div>
+          <div class="step"><div class="sn">2</div><span>Campo: <b>dim_fecha[anio]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Formato → Estilo: Desplegable</span></div>
+          <div class="step"><div class="sn">4</div><span>Ver → Sincronizar segmentaciones → activar ojo + candado en las 5 páginas</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#e6f1fb">📅</div><div><div class="cname">Slicer 2 — Trimestre (Botones)</div><div class="ctype">Segmentador de datos — estilo mosaico</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Campo</span><div class="fps"><span class="p pd">dim_fecha</span><span class="p pv">trimestre</span></div></div>
+        <div class="fr"><span class="fl">Estilo</span><div class="fps"><span class="p pf">Mosaico (4 botones: Q1 Q2 Q3 Q4)</span></div></div>
+        <div class="tip">Formato → Configuración del segmentador → Estilo = <b>Mosaico</b>. Aparecen 4 botones. Activar selección múltiple (ctrl+clic en cada botón).</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Segmentador de datos</span></div>
+          <div class="step"><div class="sn">2</div><span>Campo: <b>dim_fecha[trimestre]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Formato → Estilo: Mosaico</span></div>
+          <div class="step"><div class="sn">4</div><span>Sincronizar en las 5 páginas</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">☑️</div><div><div class="cname">Slicer 3 — Viabilidad (Checkboxes)</div><div class="ctype">Segmentador de datos — lista</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Campo</span><div class="fps"><span class="p pt">fact_viabilidad</span><span class="p pv">viabilidad_credito_solicitado</span></div></div>
+        <div class="fr"><span class="fl">Estilo</span><div class="fps"><span class="p pf">Lista con checkboxes</span></div></div>
+        <div class="tip">Este slicer es el más importante: filtra todos los KPIs y gráficos de todas las páginas. Permite comparar VIABLE vs NO VIABLE en tiempo real.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Segmentador de datos</span></div>
+          <div class="step"><div class="sn">2</div><span>Campo: <b>viabilidad_credito_solicitado</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Formato → Estilo: Lista</span></div>
+          <div class="step"><div class="sn">4</div><span>Activar selección múltiple</span></div>
+          <div class="step"><div class="sn">5</div><span>Sincronizar en las 5 páginas</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#eaf3de">👤</div><div><div class="cname">Slicer 4 — Segmento cliente</div><div class="ctype">Segmentador de datos — dropdown</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Campo</span><div class="fps"><span class="p pd">dim_cliente</span><span class="p pv">segmento</span></div></div>
+        <div class="fr"><span class="fl">Valores</span><div class="fps"><span class="p pf">MASIVO, PYME, CORPORATIVO</span></div></div>
+        <div class="tip">Permite filtrar todos los KPIs por segmento. MASIVO = mayor volumen, CORPORATIVO = mayor ingreso. Sincronizar en páginas 1, 2 y 3.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Segmentador de datos</span></div>
+          <div class="step"><div class="sn">2</div><span>Campo: <b>dim_cliente[segmento]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Estilo: Desplegable</span></div>
+          <div class="step"><div class="sn">4</div><span>Sincronizar en páginas 1, 2 y 3</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#faeeda">📝</div><div><div class="cname">Slicer 5 — Tipo de contrato</div><div class="ctype">Segmentador de datos — lista</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Campo</span><div class="fps"><span class="p pd">dim_tipo_contrato</span><span class="p pv">descripcion</span></div></div>
+        <div class="fr"><span class="fl">Estilo</span><div class="fps"><span class="p pf">Lista</span></div></div>
+        <div class="tip">INDEFINIDO = menor riesgo crediticio, P_SERVICIOS = mayor riesgo. Útil para el análisis financiero de la página 3.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Segmentador de datos</span></div>
+          <div class="step"><div class="sn">2</div><span>Campo: <b>dim_tipo_contrato[descripcion]</b></span></div>
+          <div class="step"><div class="sn">3</div><span>Estilo: Lista</span></div>
+          <div class="step"><div class="sn">4</div><span>Sincronizar en páginas 1, 2 y 3</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ci" style="background:#fcebeb">🗑️</div><div><div class="cname">Botón — Limpiar todos los filtros</div><div class="ctype">Insertar → Botones → Restablecer filtros</div></div></div>
+      <div class="cb">
+        <div class="fr"><span class="fl">Tipo</span><div class="fps"><span class="p pf">Botón de acción → Restablecer filtros</span></div></div>
+        <div class="tip">Insertar → Botones → Restablecer filtros de la página. Texto: "Limpiar filtros". Color de fondo rojo suave. Posición: esquina superior derecha de cada página. Copia el botón entre páginas con Ctrl+C / Ctrl+V.</div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><span>Insertar → Botones → Restablecer filtros de la página</span></div>
+          <div class="step"><div class="sn">2</div><span>Texto: "Limpiar filtros"</span></div>
+          <div class="step"><div class="sn">3</div><span>Formato → Fondo → color rojo suave</span></div>
+          <div class="step"><div class="sn">4</div><span>Copia el botón a todas las páginas</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  el.classList.add('on');
+}
+</script>
+</body>
+</html>
